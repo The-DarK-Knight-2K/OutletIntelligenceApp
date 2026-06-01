@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 interface SingleMapProps {
@@ -35,6 +34,8 @@ export default function SingleMap({ outlet }: SingleMapProps) {
 
   // Helper to create glowing markers by potential tier
   const createGlowingIcon = (tier?: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const L = require('leaflet');
     let colorClass = 'bg-cyan-500 shadow-cyan-500/80'; // fallback
     if (tier === 'high') colorClass = 'bg-emerald-500 shadow-emerald-500/80';
     else if (tier === 'medium') colorClass = 'bg-amber-500 shadow-amber-500/80';

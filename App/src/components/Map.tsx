@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import MarkerClusterGroup from 'react-leaflet-cluster';
@@ -31,6 +30,8 @@ export default function MapComponent({ outlets }: MapProps) {
 
   // Helper to create glowing markers by potential tier
   const createGlowingIcon = (tier: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const L = require('leaflet');
     let colorClass = 'bg-cyan-500 shadow-cyan-500/80'; // fallback
     if (tier === 'high') colorClass = 'bg-emerald-500 shadow-emerald-500/80';
     else if (tier === 'medium') colorClass = 'bg-amber-500 shadow-amber-500/80';
@@ -48,6 +49,8 @@ export default function MapComponent({ outlets }: MapProps) {
   };
 
   const createCustomClusterIcon = (cluster: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const L = require('leaflet');
     return L.divIcon({
       html: `<div class="flex items-center justify-center w-full h-full text-slate-900 font-extrabold text-sm bg-cyan-400 rounded-full border-2 border-slate-900 shadow-[0_0_15px_3px_rgba(34,211,238,0.4)] transition-all hover:bg-cyan-300">
               ${cluster.getChildCount()}
@@ -79,7 +82,7 @@ export default function MapComponent({ outlets }: MapProps) {
             const [id, lat, lng, type, vol, tier] = outlet;
             return (
               <Marker 
-                key={id || idx} 
+                key={id} 
                 position={[lat, lng]}
                 icon={createGlowingIcon(tier)}
               >

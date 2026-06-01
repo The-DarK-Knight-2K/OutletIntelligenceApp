@@ -109,18 +109,36 @@ export async function GET(
 
     const generatedText = response.text || '';
 
+    // Validate and sanitize JSON before caching
+    let cleanedJson = generatedText.replace(/```json\n?|\n?```/g, '').trim();
+    try {
+      JSON.parse(cleanedJson);
+    } catch (parseError) {
+      console.error('Gemini returned invalid JSON structure:', generatedText);
+      return NextResponse.json(
+        { error: 'The AI engine generated an invalid response format. Please try again.' },
+        { status: 502 }
+      );
+    }
+
     // 4. Save to cache
-    updateXaiExplanation(id, generatedText);
+    updateXaiExplanation(id, cleanedJson);
 
     return NextResponse.json({
-      explanation: generatedText,
+      explanation: cleanedJson,
       cached: false
     });
   } catch (error: any) {
     console.error('Error generating AI explanation:', error);
+    // Graceful error handling for API limits or network issues
+    const isQuotaError = error?.message?.toLowerCase().includes('quota') || error?.status === 429;
+    
     return NextResponse.json(
-      { error: error.message || 'Failed to generate explanation.' },
-      { status: 500 }
+      { error: isQuotaError 
+          ? 'The AI engine is currently experiencing high demand. Please try again in a moment.' 
+          : 'An unexpected error occurred while analyzing this outlet.' 
+      },
+      { status: isQuotaError ? 429 : 500 }
     );
   }
 }

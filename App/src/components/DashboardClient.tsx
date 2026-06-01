@@ -46,6 +46,13 @@ export default function DashboardClient({ initialOutlets, initialTotalOutlets, i
   
   const isInitialMount = useRef(true);
 
+  // Sync props to state if parent re-renders with new initial data
+  useEffect(() => {
+    setOutlets(initialOutlets);
+    setTotalOutlets(initialTotalOutlets);
+    setStats(initialStats);
+  }, [initialOutlets, initialTotalOutlets, initialStats]);
+
   // Helper to build query string
   const buildQueryString = useCallback((currentPage: number, includePage: boolean = true) => {
     const params = new URLSearchParams();
